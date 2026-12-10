@@ -11,7 +11,7 @@ reports/run_*.md
 
 /reports/manual_timing.json
 /reports/tool_review_timing.json
-/reports/timing_comparison.md
+/reports/archive/
 !/reports/run_20261211_0107.md
 !/reports/run_20261211_0111.md
 !/reports/run_20261211_0111_webhook.md

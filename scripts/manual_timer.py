@@ -46,27 +46,97 @@ def read_review_run(path: Path, sample_sha: str, sample_ids: list[str]) -> tuple
     }
 
 
+def show_fields(fields: dict) -> None:
+    for name, value in fields.items():
+        print(f"  {name}　{'（空）' if value is None else value}")
+
+
+def edit_field(fields: dict) -> None:
+    names = list(fields)
+    for number, name in enumerate(names, start=1):
+        print(f"  {number}. {name}")
+    choice = input("输入字段编号，直接回车返回：").strip()
+    if not choice:
+        return
+    if choice not in {str(number) for number in range(1, len(names) + 1)}:
+        print("字段编号无效。")
+        return
+    name = names[int(choice) - 1]
+    value = input(f"{name}的新值（直接回车保留，输入 - 清空）：").strip()
+    if not value:
+        return
+    if name == "状态" and value not in ("可排期", "需补充", "需人工"):
+        print("状态须为可排期、需补充或需人工。")
+        return
+    if value == "-":
+        fields[name] = None
+    elif name == "数量":
+        try:
+            number = int(value)
+        except ValueError:
+            print("数量须为正整数。")
+            return
+        if number <= 0:
+            print("数量须为正整数。")
+            return
+        fields[name] = number
+    else:
+        fields[name] = value
+
+
+def wait_for_completion(prompt: str, fields: dict | None = None) -> float:
+    paused_seconds = 0.0
+    instructions = "回车完成 / P 暂停"
+    if fields is not None:
+        instructions += " / E 修改"
+    while True:
+        action = input(f"{prompt} [{instructions}] ").strip().lower()
+        if not action:
+            return paused_seconds
+        if action == "p":
+            paused_at = perf_counter()
+            input("已暂停，准备好后按回车继续。")
+            paused_seconds += perf_counter() - paused_at
+        elif action == "e" and fields is not None:
+            edit_field(fields)
+            print("当前结果")
+            show_fields(fields)
+        else:
+            print("命令无效，请按括号内提示操作。")
+
+
 def record_interactively(rows: list[dict], suggestions: dict | None) -> tuple[list[dict], float]:
     if not sys.stdin.isatty():
         raise ValueError("请本人在交互式终端中按回车计时")
     if suggestions is None:
         print("手工记录物料、尺寸、数量、截止日期、渠道、缺失项、追问和状态。请先准备一张空表。")
     else:
-        print("请检查展示的预审结果，并实际记录改正或转人工处理，直到可交付。")
+        print("逐条核对 AI 结果，必要时修改字段或标记人工跟进。完成 20 条及最终检查后保存。")
     input("准备好后按回车开始。")
     measurements = []
     for index, row in enumerate(rows, start=1):
         started = perf_counter()
-        print(f"\n[{index}/{len(rows)}] {row['brief_id']}　提交日 {row['submitted_on']}")
+        brief_id = row["brief_id"]
+        print(f"\n[{index}/{len(rows)}] {brief_id}　提交日 {row['submitted_on']}")
         print(row["description"])
+        fields = None
         if suggestions is not None:
-            for name, value in suggestions[row["brief_id"]].items():
-                print(f"  {name}　{'（空）' if value is None else value}")
-        input("完成本条后按回车。")
-        measurements.append({"brief_id": row["brief_id"], "seconds": perf_counter() - started})
+            fields = suggestions[brief_id].copy()
+            show_fields(fields)
+        paused_seconds = wait_for_completion("处理本条", fields)
+        measurement = {"brief_id": brief_id, "seconds": perf_counter() - started - paused_seconds}
+        if fields is not None:
+            measurement["reviewed_fields"] = fields
+        measurements.append(measurement)
     started = perf_counter()
-    input("\n完成三类状态的汇总并核对交付结果后按回车。")
-    return measurements, perf_counter() - started
+    if suggestions is not None:
+        print("\n最终检查")
+        for status in ("可排期", "需补充", "需人工"):
+            count = sum(row["reviewed_fields"]["状态"] == status for row in measurements)
+            print(f"  {status}　{count} 条")
+    paused_seconds = wait_for_completion("核对交付结果与三类状态汇总")
+    return measurements, perf_counter() - started - paused_seconds
+
 
 
 def main(argv: list[str] | None = None) -> int:

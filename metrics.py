@@ -95,7 +95,7 @@ def measured_seconds(value: object) -> float:
     return value
 
 
-def read_timing_session(path: Path, kind: str, sample_sha: str, sample_ids: list[str]) -> tuple[dict, float]:
+def read_timing_session(path: Path, kind: str, sample_sha: str, sample_ids: list[str]) -> tuple[dict, float, float]:
     session = json.loads(path.read_text(encoding="utf-8"))
     rows = session["records"]
     if (
@@ -105,7 +105,7 @@ def read_timing_session(path: Path, kind: str, sample_sha: str, sample_ids: list
     ):
         raise ValueError(f"{path.name} 的标记或样本与当前 20 条需求不一致")
     seconds = sum(measured_seconds(row["seconds"]) for row in rows)
-    return session, seconds + measured_seconds(session["final_check_seconds"])
+    return session, seconds, measured_seconds(session["final_check_seconds"])
 
 
 def comparison_main() -> int:
@@ -117,17 +117,19 @@ def comparison_main() -> int:
     try:
         sample_sha, rows = sample_batch()
         sample_ids = [row["brief_id"] for row in rows]
-        manual, manual_seconds = read_timing_session(
+        manual, manual_rows, manual_final = read_timing_session(
             REPORTS / "manual_timing.json", "manual", sample_sha, sample_ids,
         )
-        tool, review_seconds = read_timing_session(
+        tool, review_rows, review_final = read_timing_session(
             REPORTS / "tool_review_timing.json", "tool_review", sample_sha, sample_ids,
         )
         source, _ = read_review_run(Path(tool["source_run"]["output"]), sample_sha, sample_ids)
         if source != tool["source_run"]:
             raise ValueError("被复核的抽取结果或运行报告已经变更")
         pipeline_seconds = measured_seconds(source["pipeline_seconds"])
-        tool_seconds = pipeline_seconds + review_seconds
+        manual_seconds = manual_rows + manual_final
+        assisted_manual_seconds = review_rows + review_final
+        tool_seconds = pipeline_seconds + review_rows + review_final
         manual_date, review_date = (
             datetime.fromisoformat(run["finished_at"]).strftime("%Y-%m-%d") for run in (manual, tool)
         )
@@ -140,11 +142,13 @@ def comparison_main() -> int:
             f"- 样本　{len(sample_ids)} 条相同的虚构设计需求",
             f"- 人工整理　{manual_seconds:.2f} 秒（{manual_date}）",
             f"- {source['model']} 离线运行　{pipeline_seconds:.4f} 秒",
-            f"- 人工复核、纠错与汇总　{review_seconds:.2f} 秒（{review_date}）",
-            f"- 人工操作时间减少比例　{(manual_seconds - review_seconds) / manual_seconds:.1%}",
+            f"- 逐条人工复核与纠错　{review_rows:.2f} 秒（{review_date}）",
+            f"- 工具侧最终检查与汇总　{review_final:.2f} 秒",
+            f"- 人工操作时间减少比例　{(manual_seconds - assisted_manual_seconds) / manual_seconds:.1%}",
             f"- 计入工具运行后的总耗时变化　{(tool_seconds - manual_seconds) / manual_seconds:+.1%}",
             "",
-            "两轮都包含最终核对和状态汇总。工具运行使用真实 DeepSeek 和本地 JSON，时间包含模型请求等待。",
+            "工具侧总耗时 = AI 离线运行 + 逐条人工复核与纠错 + 最终检查与汇总。",
+            "脚本提供的主动暂停不计入人工用时。AI 运行时间包含真实 DeepSeek 的请求等待和本地结果写入。",
             "当前样本为本地演示，计时未覆盖真实飞书写回、多人协作等待和二次回访。",
             "",
         ])
