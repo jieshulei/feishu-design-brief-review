@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 import feishu_client
-from feishu_client import FeishuClient, FeishuError
+from feishu_client import FeishuClient, FeishuError, submitted_date
 
 
 RECORDS = "/open-apis/bitable/v1/apps/base-test/tables/tbl-test/records"
@@ -114,3 +114,15 @@ def test_batch_requires_acknowledgment_for_every_record():
     with httpx.Client(transport=httpx.MockTransport(handler)) as http:
         with pytest.raises(FeishuError, match="未确认"):
             list(make_client(http).batch_update([{"record_id": "rec1", "fields": {"状态": "可排期"}}], 1))
+
+
+@pytest.mark.parametrize(("value", "expected"), [
+    (1780848000000, "2026-06-08"),
+    (1780847999999, "2026-06-07"),
+    ("2026-06-08", "2026-06-08"),
+    ([{"text": "2026-06-08"}], "2026-06-08"),
+    (True, ""),
+    (10**100, ""),
+])
+def test_imported_submission_date(value, expected):
+    assert submitted_date(value) == expected

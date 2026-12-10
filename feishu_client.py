@@ -1,5 +1,6 @@
 import time
 from collections.abc import Iterator
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 import httpx
@@ -24,6 +25,17 @@ def cell_text(value: object) -> str:
             if isinstance(item, dict) and isinstance(item.get("text"), str)
         ).strip()
     return ""
+
+
+def submitted_date(value: object) -> str:
+    # Feishu auto-detects dates when importing CSV and returns milliseconds since epoch.
+    if type(value) is int:
+        try:
+            china_time = timezone(timedelta(hours=8))
+            return datetime.fromtimestamp(value / 1000, tz=china_time).date().isoformat()
+        except (OSError, OverflowError, ValueError):
+            return ""
+    return cell_text(value)
 
 
 class FeishuClient:
@@ -122,7 +134,7 @@ class FeishuClient:
                     continue
                 yield Brief(
                     record_id, cell_text(fields.get(ID_FIELD)) or record_id,
-                    cell_text(fields.get(DESCRIPTION_FIELD)), cell_text(fields.get(SUBMITTED_FIELD)),
+                    cell_text(fields.get(DESCRIPTION_FIELD)), submitted_date(fields.get(SUBMITTED_FIELD)),
                 )
             if not page["has_more"]:
                 return
