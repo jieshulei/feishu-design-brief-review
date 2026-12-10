@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+.uv-cache/
+__pycache__/
+.pytest_cache/
+output/
+reports/run_*.md
+!/reports/run_20261210_2355.md
+
+/reports/manual_timing.json
+/reports/tool_review_timing.json
+/reports/timing_comparison.md

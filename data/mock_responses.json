@@ -1,0 +1,247 @@
+{
+  "DEMO-01": [
+    {
+      "material_type": "新品 Banner",
+      "size": "1440x560",
+      "quantity": 2,
+      "deadline": "2026-06-15",
+      "channel": "官网首屏",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-02": [
+    {
+      "material_type": "活动主视觉",
+      "size": null,
+      "quantity": 1,
+      "deadline": "2026-06-12",
+      "channel": "电商活动页",
+      "missing_fields": [
+        "size"
+      ],
+      "follow_up": "请确认 618 会场主视觉的像素宽高。"
+    }
+  ],
+  "DEMO-03": [
+    {
+      "material_type": "直播预约图",
+      "size": "900x500",
+      "quantity": 1,
+      "deadline": null,
+      "channel": "公众号",
+      "missing_fields": [
+        "deadline"
+      ],
+      "follow_up": "请问直播预约图最晚哪一天交付？"
+    }
+  ],
+  "DEMO-04": [
+    {
+      "material_type": "维护公告卡片",
+      "size": "1080x480",
+      "quantity": 1,
+      "deadline": "下周五",
+      "channel": "App 消息中心",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-05": [
+    {
+      "material_type": "会员券入口运营图",
+      "size": "750x300",
+      "quantity": null,
+      "deadline": "2026-06-16",
+      "channel": "App 首页",
+      "missing_fields": [
+        "quantity"
+      ],
+      "follow_up": "请确认会员券入口运营图需要交付的确切张数。"
+    }
+  ],
+  "DEMO-06": [
+    {
+      "material_type": "大屏海报",
+      "size": "1080 × 1920 px",
+      "quantity": 2,
+      "deadline": "2026-06-20",
+      "channel": "商场大屏",
+      "missing_fields": [],
+      "follow_up": ""
+    },
+    {
+      "material_type": "大屏海报",
+      "size": "1080x1920",
+      "quantity": 2,
+      "deadline": "2026-06-20",
+      "channel": "商场大屏",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-07": [
+    {
+      "material_type": "楼层导视图",
+      "size": "1200x1800",
+      "quantity": 1,
+      "deadline": "2026-06-31",
+      "channel": "门店灯箱",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-08": [
+    {
+      "material_type": "维护通知横幅",
+      "size": "1200x400",
+      "quantity": 1,
+      "deadline": "2026-06-03",
+      "channel": "官网公告区",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-09": [
+    {
+      "material_type": "启动页",
+      "size": "1080x1920",
+      "quantity": 1,
+      "deadline": "2026-06-18",
+      "channel": "App",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-10": [
+    {
+      "material_type": "活动报名海报",
+      "size": "1080x1440",
+      "quantity": 1,
+      "deadline": "2026-06-22",
+      "channel": null,
+      "missing_fields": [
+        "channel"
+      ],
+      "follow_up": "请确认报名海报最终发布在哪个渠道。"
+    }
+  ],
+  "DEMO-11": [
+    {
+      "material_type": "指引立牌画面",
+      "size": "1080x1920",
+      "quantity": 1,
+      "deadline": "2026-06-23",
+      "channel": "展会签到处",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-12": [
+    {
+      "material_type": "分享封面",
+      "size": null,
+      "quantity": 1,
+      "deadline": null,
+      "channel": "公开课 H5",
+      "missing_fields": [
+        "size",
+        "deadline"
+      ],
+      "follow_up": "请确认 H5 分享封面的像素宽高和最晚交付日期。"
+    }
+  ],
+  "DEMO-13": [
+    {
+      "material_type": "邮件头图",
+      "size": "600x240",
+      "quantity": 1,
+      "deadline": "2026年6月9日",
+      "channel": "邮件正文",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-14": [
+    {
+      "material_type": "卖点图",
+      "size": "750x1000",
+      "quantity": 5,
+      "deadline": "2026-06-21",
+      "channel": "电商详情页",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-15": [
+    {
+      "material_type": null,
+      "size": "800x450",
+      "quantity": 1,
+      "deadline": "2026-06-17",
+      "channel": "社群置顶消息",
+      "missing_fields": [
+        "material_type"
+      ],
+      "follow_up": "请确认这张社群配图是规则说明图还是活动头图。"
+    }
+  ],
+  "DEMO-16": [
+    {
+      "material_type": "推送卡片",
+      "size": "1200x628",
+      "quantity": 1,
+      "deadline": "明天",
+      "channel": "App 推送",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-17": [
+    {
+      "material_type": "征集配图",
+      "size": "1080x1080",
+      "quantity": 1,
+      "deadline": "2026-06-14",
+      "channel": "社区动态",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-18": [
+    {
+      "material_type": "优惠券封面",
+      "size": null,
+      "quantity": 1,
+      "deadline": "2026-06-16",
+      "channel": "商场小程序",
+      "missing_fields": [
+        "size"
+      ],
+      "follow_up": "请确认优惠券封面采用 750x420 还是 1200x628。"
+    }
+  ],
+  "DEMO-19": [
+    {
+      "material_type": "活动预告图",
+      "size": "960x540",
+      "quantity": 2,
+      "deadline": "2026-06-20",
+      "channel": "校园论坛",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ],
+  "DEMO-20": [
+    " ",
+    {
+      "material_type": "引导页插图",
+      "size": "750x1200",
+      "quantity": 3,
+      "deadline": "后天",
+      "channel": "App",
+      "missing_fields": [],
+      "follow_up": ""
+    }
+  ]
+}
