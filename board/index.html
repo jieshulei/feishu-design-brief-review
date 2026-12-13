@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>设计需求复核台 · Brief Desk</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#4353dc"/><path d="M9 10h18l-4 5H9zm0 8h11l-4 5H9z" fill="white"/><path d="m18 24 3 3 7-9" fill="none" stroke="#9af4db" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<b>Brief Desk</b><span class="sep"></span><span class="sub">飞书设计需求预审</span>
+<button id="help">使用说明</button><button class="primary" id="export">汇总与导出 ↗</button>
+</div>
+</header>
+<main>
+<div class="heading"><div><h1>设计需求复核台</h1><div id="source"></div></div>
+<div class="progress"><span id="progress"></span><div class="track"><i></i></div></div></div>
+<div class="layout">
+<aside>
+<div class="asidehead"><h2>需求队列</h2><button id="pending">仅看未复核</button></div>
+<input id="search" type="search" aria-label="搜索编号、原文或字段" placeholder="搜索编号、原文或字段">
+<div id="tabs"></div><div id="queue"></div>
+</aside>
+<section id="detail"></section>
+</div>
+<footer>仅在本页处理 · 刷新后重置 · 不会写回飞书或发送通知</footer>
+</main>
+<dialog><div id="panel"></div><button id="close" aria-label="关闭">×</button></dialog>
+<div role="status" id="toast"></div>
+<script type="application/json" id="batch">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

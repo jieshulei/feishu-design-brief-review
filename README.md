@@ -2,6 +2,26 @@
 
 把飞书里的原始设计需求转成可排期清单、待补信息和追问话术，批量写回多维表格并推送群汇总。
 
+**[在线体验复核台](https://jieshulei.github.io/feishu-design-brief-review/)**　[下载离线版](https://raw.githubusercontent.com/jieshulei/feishu-design-brief-review/main/docs/brief-desk.html) 后也可双击打开。两种方式都使用模拟需求，无需登录或调用模型。建议先看 DEMO-14。需求已经写了「电商详情页」，模型复跑却把渠道留空，险些多问一次。点选不同渠道值，观察追问与排期建议如何变化。再看 DEMO-04，两个结果都能排期，但只有一个保留了具体版位。
+
+![设计需求复核台中的字段差异和原文](docs/brief-desk.png)
+
+### 先复核，再交接
+
+这份演示复用 [首轮](reports/run_20261211_0107.md) 和 [调整提示词后复跑](reports/run_20261211_0111.md) 的 DeepSeek 离线结果。20 条虚构需求中，按五个字段逐字比较有 8 条不同，其中 1 条的排期判断变化。差异不一定代表错误，一致也不保证正确。默认保留首轮，蓝色候选可选，原文高亮仅表示字面匹配。第 7、8 条未通过日期校验，保留人工处理。
+
+在工作台确认后可复制汇总，导出带两轮原值、复核值及修改字段的 CSV。未确认的修改不参与导出，刷新会清空本地操作。加载完成后所有复核操作均在浏览器内进行，不会写回飞书；原联机命令仍会直接写回并通知，未接入人工审批。下方节时数据来自旧流程，尚未测量复核台的节时效果。
+
+使用已有离线结果生成自己的复核页（Python 标准库及原项目依赖）：
+
+```powershell
+python review_board.py output/first.json --compare output/second.json -o output/review.html
+```
+
+将路径换成实际的离线结果文件。单次运行可省略 `--compare`，自有输入用 `--samples` 指定原始 JSON。两轮必须对应同一份输入文件，程序校验文件指纹、编号集合及提交日，拒绝覆盖已有 HTML。生成页包含需求正文和提取结果，不要公开私人数据。使用下方离线模拟命令可得到一次无密钥运行的 JSON。
+
+浏览器验证（另需 Playwright 和 Chrome）运行 `python scripts/check_board.py docs/brief-desk.html`，覆盖 1440 和 390 像素视口、确认与还原、非法日期拦截、差异选择和 CSV 回读。
+
 **实测 16.06 分钟 → 7.31 分钟，总耗时减少约 54.5%。** 2026-12-11，以同一批 20 条虚构需求对照纯人工与 deepseek-flash 辅助流程，工具侧已计入人工复核、纠错和最终检查。 [计时对比](reports/timing_comparison.md)
 
 **工作流**　飞书多维表格或本地样例 → DeepSeek 抽取 → Pydantic 和日期规则校验 → 飞书批量写回及群通知，或输出本地 JSON。
