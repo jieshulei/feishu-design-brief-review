@@ -100,6 +100,63 @@ aside{padding:10px}.asidehead{margin-bottom:6px}#tabs{padding:6px 0}section{marg
 .grid,.grid.single{grid-template-columns:1fr 1fr;gap:6px 12px;padding:11px 0}.grid.head{display:none}.grid small{display:block}.grid label,.grid input{grid-column:1/-1}.grid input{font-size:16px}.choice{width:100%}
 .quote{margin:12px 0;padding:12px}.tools button{font-size:13px;padding:9px}.tools .primary{flex:1}.desc{max-width:52%}
 }
+
+.transfer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--tint);border-radius:12px;margin-bottom:14px}
+.transfer p{font-size:13px;color:var(--soft)}
+.transfer button{flex:none}
+#receipt:not(:empty){margin-top:10px;font-weight:600}
+#panel p{overflow-wrap:anywhere}
+#partial{width:auto}
+@media(max-width:540px){.transfer{align-items:stretch;flex-direction:column}}
+
+.actions{display:flex;align-items:center;gap:8px}
+.actions button{white-space:nowrap}
+.public .transfer{border-left:4px solid var(--blue);background:#e9edff}
+.public .transfer strong{color:#293891}
+.public #guide{padding:9px 13px}
+.public .heading{padding:15px 0}
+.public .grid{padding-block:5px}
+.public .quote{margin:12px 0;padding:12px 15px}
+.public section{padding-block:16px;scroll-margin:8px}
+.public .review{margin-top:12px}
+.public .tools{margin-top:12px;padding-top:12px}
+.public label[for=fault]{display:block;margin-top:18px;font-weight:600}
+#fault{color:var(--ink);font:inherit;width:100%;padding:10px;border:1px solid #acb7d8;border-radius:8px;background:white;margin-top:6px}
+.result{padding:12px;margin-top:14px;background:#f6f8fb;border-radius:8px}
+.result p{margin:0;color:#263859}
+.result.ok p{color:#116953}
+.result.retry p,.result.stop p{color:#a73c1d}
+details{font-size:13px;font-weight:400;margin-top:6px;overflow-wrap:anywhere}
+summary,footer a{cursor:pointer;color:var(--blue)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;padding:6px 3px;border-bottom:1px solid var(--line)}
+tr th:first-child{width:25%}
+@media(max-width:780px){
+  .public .transfer{flex-direction:column;align-items:stretch;padding:10px 12px;gap:6px}
+  .actions button{padding:7px 10px;font-size:13px}
+  .actions #submit{flex:1}
+  .public .bar{height:52px}
+  .public .heading{padding:10px 0}
+  .public .grid:not(.head)>div{display:flex;gap:5px;flex-direction:column}
+  .public .grid:not(.head){padding:9px 0}
+  .public .tools{gap:6px}
+  .public .tools button{white-space:nowrap}
+  .public #guide{order:5;width:100%}
+  .public section{padding:12px}
+  .public .title h2{font-size:17px}
+  dialog{padding:18px 15px}
+  dialog h2{padding-right:28px}
+  .bar b{font-size:15px}
+}
+@media(max-width:365px){.bar svg{display:none}.tools button{padding:8px 5px}}
+
+#toggleQueue{display:none}
+@media(max-width:780px){
+  #toggleQueue{display:block;width:100%;color:var(--blue)}
+  .public aside:not(.expanded){display:none}
+  .public .desc{font-size:11px}
+  .public .grid input{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -125,11 +182,12 @@ aside{padding:10px}.asidehead{margin-bottom:6px}#tabs{padding:6px 0}section{marg
 </main>
 <dialog><div id="panel"></div><button id="close" aria-label="关闭">×</button></dialog>
 <div role="status" id="toast"></div>
-<script type="application/json" id="batch">{"labels": ["物料类型", "尺寸", "数量", "截止日期", "使用渠道"], "models": ["deepseek-flash", "deepseek-flash"], "rows": [{"id": "DEMO-01", "text": "产品页要上某相机新品 Banner，官网首屏用。做 2 张，1440x560，2026-06-15 下班前给定稿。", "day": "2026-06-08", "runs": [{"values": ["Banner", "1440x560", 2, "2026-06-15", "官网首屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["Banner", "1440x560", 2, "2026-06-15", "官网首屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-02", "text": "618 会场主视觉先做一张，电商活动页用，2026-06-12 交付。页面那边还没给像素。", "day": "2026-06-08", "runs": [{"values": ["主视觉", null, 1, "2026-06-12", "电商活动页"], "status": "需补充", "ask": "请问主视觉的像素尺寸是多少？", "errors": [], "attempts": 1}, {"values": ["会场主视觉", null, 1, "2026-06-12", "电商活动页"], "status": "需补充", "ask": "请问会场主视觉的像素尺寸是多少？", "errors": [], "attempts": 1}]}, {"id": "DEMO-03", "text": "帮社区运营做直播预约图，公众号次条用，900x500，1 张。等我跟主持人敲完档期再给交付日。", "day": "2026-06-08", "runs": [{"values": ["直播预约图", "900x500", 1, null, "公众号次条"], "status": "需补充", "ask": "请问直播预约图最晚哪一天需要交付？", "errors": [], "attempts": 1}, {"values": ["直播预约图", "900x500", 1, null, "公众号次条"], "status": "需补充", "ask": "请问直播预约图最晚哪一天需要交付？", "errors": [], "attempts": 1}]}, {"id": "DEMO-04", "text": "App 消息中心需要维护公告卡片，1080x480，1 张，下周五交付给开发。", "day": "2026-06-08", "runs": [{"values": ["公告卡片", "1080x480", 1, "2026-06-19", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["公告卡片", "1080x480", 1, "2026-06-19", "App 消息中心"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-05", "text": "会员券入口运营图要更换，App 首页用，750x300，2026-06-16 交稿。先出几张，我们挑一下。", "day": "2026-06-08", "runs": [{"values": ["运营图", "750x300", null, "2026-06-16", "App"], "status": "需补充", "ask": "请问需要先出几张运营图供挑选？", "errors": [], "attempts": 1}, {"values": ["运营图", "750x300", null, "2026-06-16", "App 首页"], "status": "需补充", "ask": "请问这次需要先出几张运营图供挑选？", "errors": [], "attempts": 1}]}, {"id": "DEMO-06", "text": "新品体验日请做商场大屏海报 2 张，屏幕分辨率 1080 × 1920 px，2026-06-20 给现场同事。", "day": "2026-06-08", "runs": [{"values": ["海报", "1080x1920", 2, "2026-06-20", "商场大屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["商场大屏海报", "1080x1920", 2, "2026-06-20", "商场大屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-07", "text": "门店二楼灯箱补一张楼层导视图，1200x1800px，要求 2026-06-31 交稿。", "day": "2026-06-08", "runs": [{"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 日期不是有效的日历日期", "deadline: 日期不是有效的日历日期"], "attempts": 2}, {"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 日期不是有效的日历日期", "deadline: 日期不是有效的日历日期"], "attempts": 2}]}, {"id": "DEMO-08", "text": "官网公告区需要 1 张维护通知横幅，1200x400，最终交付日写的是 2026-06-03。", "day": "2026-06-08", "runs": [{"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 截止日期不能早于提交日", "deadline: 截止日期不能早于提交日"], "attempts": 2}, {"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 截止日期不能早于提交日", "deadline: 截止日期不能早于提交日"], "attempts": 2}]}, {"id": "DEMO-09", "text": "儿童涂鸦功能上线，需要 1 张 App 启动页，规格 1080x1920，2026-06-18 之前交给客户端。", "day": "2026-06-08", "runs": [{"values": ["启动页", "1080x1920", 1, "2026-06-18", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["启动页", "1080x1920", 1, "2026-06-18", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-10", "text": "暑期主题活动报名海报要做 1 张，1080x1440，2026-06-22 前交。推广同学还没说放哪儿。", "day": "2026-06-08", "runs": [{"values": ["报名海报", "1080x1440", 1, "2026-06-22", null], "status": "需补充", "ask": "请问这张报名海报计划投放到哪个渠道？", "errors": [], "attempts": 1}, {"values": ["暑期主题活动报名海报", "1080x1440", 1, "2026-06-22", null], "status": "需补充", "ask": "请问这张海报具体投放在哪个渠道或版位？", "errors": [], "attempts": 1}]}, {"id": "DEMO-11", "text": "展会签到处的指引立牌要出 1 张画面，屏幕画幅 1080x1920，2026-06-23 交付。", "day": "2026-06-08", "runs": [{"values": ["指引立牌画面", "1080x1920", 1, "2026-06-23", "展会签到处"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["指引立牌画面", "1080x1920", 1, "2026-06-23", "展会签到处"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-12", "text": "公开课 H5 要加分享封面，先立项做 1 张。视觉组说像素等模板出来再报，具体交付日也还没定。", "day": "2026-06-08", "runs": [{"values": ["分享封面", null, 1, null, "H5"], "status": "需补充", "ask": "请问分享封面的像素尺寸是多少，最晚哪一天需要交付？", "errors": [], "attempts": 1}, {"values": ["分享封面", null, 1, null, "H5"], "status": "需补充", "ask": "请问分享封面的像素尺寸是多少？最晚哪一天需要交付？", "errors": [], "attempts": 1}]}, {"id": "DEMO-13", "text": "月度简报邮件头图 1 张，邮件正文首屏展示，600x240，2026年6月9日交付。", "day": "2026-06-08", "runs": [{"values": ["邮件头图", "600x240", 1, "2026-06-09", "邮件"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["邮件头图", "600x240", 1, "2026-06-09", "邮件正文首屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-14", "text": "同一款背包的电商详情页卖点图，做 5 张，规格都是 750x1000，2026-06-21 提交。", "day": "2026-06-08", "runs": [{"values": ["电商详情页卖点图", "750x1000", 5, "2026-06-21", "电商详情页"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["电商详情页卖点图", "750x1000", 5, "2026-06-21", null], "status": "需补充", "ask": "请问这批卖点图投放在哪个渠道或页面？", "errors": [], "attempts": 1}]}, {"id": "DEMO-15", "text": "社群置顶消息需要做一张 800x450 的图，2026-06-17 给成品。运营还没拍板是规则说明图还是活动头图。", "day": "2026-06-08", "runs": [{"values": [null, "800x450", 1, "2026-06-17", "社群"], "status": "需补充", "ask": "请问这张图最终是规则说明图还是活动头图？", "errors": [], "attempts": 1}, {"values": [null, "800x450", 1, "2026-06-17", "社群置顶消息"], "status": "需补充", "ask": "请问这张图最终确定为规则说明图还是活动头图？", "errors": [], "attempts": 1}]}, {"id": "DEMO-16", "text": "明天下午发布 App 推送，给一张 1200x628 的推送卡片，同一天交付即可。", "day": "2026-06-08", "runs": [{"values": ["推送卡片", "1200x628", 1, "2026-06-09", "App 推送"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["推送卡片", "1200x628", 1, "2026-06-09", "App 推送"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-17", "text": "社区动态发一次摄影征集，需要一张 1080x1080 的征集配图，2026-06-14 交稿。", "day": "2026-06-08", "runs": [{"values": ["征集配图", "1080x1080", 1, "2026-06-14", "社区动态"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["征集配图", "1080x1080", 1, "2026-06-14", "社区动态"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-18", "text": "商场小程序优惠券封面一张，2026-06-16 交。看过 750x420 和 1200x628 两个模板，还没选定。", "day": "2026-06-08", "runs": [{"values": ["优惠券封面", null, 1, "2026-06-16", "商场小程序"], "status": "需补充", "ask": "请问优惠券封面最终选用哪个尺寸（750x420 还是 1200x628）？", "errors": [], "attempts": 1}, {"values": ["优惠券封面", null, 1, "2026-06-16", "商场小程序"], "status": "需补充", "ask": "请问优惠券封面最终选用哪个尺寸（750x420 还是 1200x628）？", "errors": [], "attempts": 1}]}, {"id": "DEMO-19", "text": "校园开放日活动预告图，校园论坛发帖用。最终交付 3 张，各 960x540，2026-06-20 交。", "day": "2026-06-08", "runs": [{"values": ["活动预告图", "960x540", 3, "2026-06-20", "校园论坛"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["活动预告图", "960x540", 3, "2026-06-20", "校园论坛"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}, {"id": "DEMO-20", "text": "App 首次使用的三步引导，做 3 张引导页插图，统一 750x1200，希望后天给可走查的成稿。", "day": "2026-06-08", "runs": [{"values": ["引导页插图", "750x1200", 3, "2026-06-10", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["引导页插图", "750x1200", 3, "2026-06-10", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}]}], "digest": "4440e63e7faff77566fc89fedc801883321dac2c5463ebec1aba6a01beb5e91d"}</script>
+<script type="application/json" id="batch">{"labels": ["物料类型", "尺寸", "数量", "截止日期", "使用渠道"], "rows": [{"id": "DEMO-01", "day": "2026-06-08", "text": "产品页要上某相机新品 Banner，官网首屏用。做 2 张，1440x560，2026-06-15 下班前给定稿。", "runs": [{"values": ["Banner", "1440x560", 2, "2026-06-15", "官网首屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["Banner", "1440x560", 2, "2026-06-15", "官网首屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1440x560", "2": "2", "3": "2026-06-15"}}, {"id": "DEMO-02", "day": "2026-06-08", "text": "618 会场主视觉先做一张，电商活动页用，2026-06-12 交付。页面那边还没给像素。", "runs": [{"values": ["主视觉", null, 1, "2026-06-12", "电商活动页"], "status": "需补充", "ask": "请问主视觉的像素尺寸是多少？", "errors": [], "attempts": 1}, {"values": ["会场主视觉", null, 1, "2026-06-12", "电商活动页"], "status": "需补充", "ask": "请问会场主视觉的像素尺寸是多少？", "errors": [], "attempts": 1}], "hints": {"3": "2026-06-12", "4": "电商活动页"}}, {"id": "DEMO-03", "day": "2026-06-08", "text": "帮社区运营做直播预约图，公众号次条用，900x500，1 张。等我跟主持人敲完档期再给交付日。", "runs": [{"values": ["直播预约图", "900x500", 1, null, "公众号次条"], "status": "需补充", "ask": "请问直播预约图最晚哪一天需要交付？", "errors": [], "attempts": 1}, {"values": ["直播预约图", "900x500", 1, null, "公众号次条"], "status": "需补充", "ask": "请问直播预约图最晚哪一天需要交付？", "errors": [], "attempts": 1}], "hints": {"1": "900x500", "2": "1", "4": "公众号次条"}}, {"id": "DEMO-04", "day": "2026-06-08", "text": "App 消息中心需要维护公告卡片，1080x480，1 张，下周五交付给开发。", "runs": [{"values": ["公告卡片", "1080x480", 1, "2026-06-19", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["公告卡片", "1080x480", 1, "2026-06-19", "App 消息中心"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1080x480", "2": "1", "3": "2026-06-19", "4": "App 消息中心"}}, {"id": "DEMO-05", "day": "2026-06-08", "text": "会员券入口运营图要更换，App 首页用，750x300，2026-06-16 交稿。先出几张，我们挑一下。", "runs": [{"values": ["运营图", "750x300", null, "2026-06-16", "App"], "status": "需补充", "ask": "请问需要先出几张运营图供挑选？", "errors": [], "attempts": 1}, {"values": ["运营图", "750x300", null, "2026-06-16", "App 首页"], "status": "需补充", "ask": "请问这次需要先出几张运营图供挑选？", "errors": [], "attempts": 1}], "hints": {"1": "750x300", "2": "", "3": "2026-06-16", "4": "App 首页"}}, {"id": "DEMO-06", "day": "2026-06-08", "text": "新品体验日请做商场大屏海报 2 张，屏幕分辨率 1080 × 1920 px，2026-06-20 给现场同事。", "runs": [{"values": ["海报", "1080x1920", 2, "2026-06-20", "商场大屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["商场大屏海报", "1080x1920", 2, "2026-06-20", "商场大屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1080x1920", "2": "2", "3": "2026-06-20"}}, {"id": "DEMO-07", "day": "2026-06-08", "text": "门店二楼灯箱补一张楼层导视图，1200x1800px，要求 2026-06-31 交稿。", "runs": [{"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 日期不是有效的日历日期", "deadline: 日期不是有效的日历日期"], "attempts": 2}, {"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 日期不是有效的日历日期", "deadline: 日期不是有效的日历日期"], "attempts": 2}], "hints": {"1": "1200x1800"}}, {"id": "DEMO-08", "day": "2026-06-08", "text": "官网公告区需要 1 张维护通知横幅，1200x400，最终交付日写的是 2026-06-03。", "runs": [{"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 截止日期不能早于提交日", "deadline: 截止日期不能早于提交日"], "attempts": 2}, {"values": [null, null, null, null, null], "status": "需人工", "ask": "请人工核对原始需求，确认后再排期。", "errors": ["deadline: 截止日期不能早于提交日", "deadline: 截止日期不能早于提交日"], "attempts": 2}], "hints": {"1": "1200x400", "2": "1", "3": "2026-06-03"}}, {"id": "DEMO-09", "day": "2026-06-08", "text": "儿童涂鸦功能上线，需要 1 张 App 启动页，规格 1080x1920，2026-06-18 之前交给客户端。", "runs": [{"values": ["启动页", "1080x1920", 1, "2026-06-18", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["启动页", "1080x1920", 1, "2026-06-18", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1080x1920", "2": "1", "3": "2026-06-18"}}, {"id": "DEMO-10", "day": "2026-06-08", "text": "暑期主题活动报名海报要做 1 张，1080x1440，2026-06-22 前交。推广同学还没说放哪儿。", "runs": [{"values": ["报名海报", "1080x1440", 1, "2026-06-22", null], "status": "需补充", "ask": "请问这张报名海报计划投放到哪个渠道？", "errors": [], "attempts": 1}, {"values": ["暑期主题活动报名海报", "1080x1440", 1, "2026-06-22", null], "status": "需补充", "ask": "请问这张海报具体投放在哪个渠道或版位？", "errors": [], "attempts": 1}], "hints": {"1": "1080x1440", "2": "1", "3": "2026-06-22"}}, {"id": "DEMO-11", "day": "2026-06-08", "text": "展会签到处的指引立牌要出 1 张画面，屏幕画幅 1080x1920，2026-06-23 交付。", "runs": [{"values": ["指引立牌画面", "1080x1920", 1, "2026-06-23", "展会签到处"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["指引立牌画面", "1080x1920", 1, "2026-06-23", "展会签到处"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1080x1920", "2": "1", "3": "2026-06-23"}}, {"id": "DEMO-12", "day": "2026-06-08", "text": "公开课 H5 要加分享封面，先立项做 1 张。视觉组说像素等模板出来再报，具体交付日也还没定。", "runs": [{"values": ["分享封面", null, 1, null, "H5"], "status": "需补充", "ask": "请问分享封面的像素尺寸是多少，最晚哪一天需要交付？", "errors": [], "attempts": 1}, {"values": ["分享封面", null, 1, null, "H5"], "status": "需补充", "ask": "请问分享封面的像素尺寸是多少？最晚哪一天需要交付？", "errors": [], "attempts": 1}], "hints": {"2": "1"}}, {"id": "DEMO-13", "day": "2026-06-08", "text": "月度简报邮件头图 1 张，邮件正文首屏展示，600x240，2026年6月9日交付。", "runs": [{"values": ["邮件头图", "600x240", 1, "2026-06-09", "邮件"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["邮件头图", "600x240", 1, "2026-06-09", "邮件正文首屏"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "600x240", "2": "1", "3": "2026-06-09", "4": "邮件正文首屏"}}, {"id": "DEMO-14", "day": "2026-06-08", "text": "同一款背包的电商详情页卖点图，做 5 张，规格都是 750x1000，2026-06-21 提交。", "runs": [{"values": ["电商详情页卖点图", "750x1000", 5, "2026-06-21", "电商详情页"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["电商详情页卖点图", "750x1000", 5, "2026-06-21", null], "status": "需补充", "ask": "请问这批卖点图投放在哪个渠道或页面？", "errors": [], "attempts": 1}], "hints": {"1": "750x1000", "2": "5", "3": "2026-06-21", "4": "电商详情页"}}, {"id": "DEMO-15", "day": "2026-06-08", "text": "社群置顶消息需要做一张 800x450 的图，2026-06-17 给成品。运营还没拍板是规则说明图还是活动头图。", "runs": [{"values": [null, "800x450", 1, "2026-06-17", "社群"], "status": "需补充", "ask": "请问这张图最终是规则说明图还是活动头图？", "errors": [], "attempts": 1}, {"values": [null, "800x450", 1, "2026-06-17", "社群置顶消息"], "status": "需补充", "ask": "请问这张图最终确定为规则说明图还是活动头图？", "errors": [], "attempts": 1}], "hints": {"1": "800x450", "3": "2026-06-17", "4": "社群置顶消息"}}, {"id": "DEMO-16", "day": "2026-06-08", "text": "明天下午发布 App 推送，给一张 1200x628 的推送卡片，同一天交付即可。", "runs": [{"values": ["推送卡片", "1200x628", 1, "2026-06-09", "App 推送"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["推送卡片", "1200x628", 1, "2026-06-09", "App 推送"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1200x628", "3": "2026-06-09", "4": "App 推送"}}, {"id": "DEMO-17", "day": "2026-06-08", "text": "社区动态发一次摄影征集，需要一张 1080x1080 的征集配图，2026-06-14 交稿。", "runs": [{"values": ["征集配图", "1080x1080", 1, "2026-06-14", "社区动态"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["征集配图", "1080x1080", 1, "2026-06-14", "社区动态"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "1080x1080", "3": "2026-06-14"}}, {"id": "DEMO-18", "day": "2026-06-08", "text": "商场小程序优惠券封面一张，2026-06-16 交。看过 750x420 和 1200x628 两个模板，还没选定。", "runs": [{"values": ["优惠券封面", null, 1, "2026-06-16", "商场小程序"], "status": "需补充", "ask": "请问优惠券封面最终选用哪个尺寸（750x420 还是 1200x628）？", "errors": [], "attempts": 1}, {"values": ["优惠券封面", null, 1, "2026-06-16", "商场小程序"], "status": "需补充", "ask": "请问优惠券封面最终选用哪个尺寸（750x420 还是 1200x628）？", "errors": [], "attempts": 1}], "hints": {"1": "", "3": "2026-06-16"}}, {"id": "DEMO-19", "day": "2026-06-08", "text": "校园开放日活动预告图，校园论坛发帖用。最终交付 3 张，各 960x540，2026-06-20 交。", "runs": [{"values": ["活动预告图", "960x540", 3, "2026-06-20", "校园论坛"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["活动预告图", "960x540", 3, "2026-06-20", "校园论坛"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "960x540", "2": "3", "3": "2026-06-20"}}, {"id": "DEMO-20", "day": "2026-06-08", "text": "App 首次使用的三步引导，做 3 张引导页插图，统一 750x1200，希望后天给可走查的成稿。", "runs": [{"values": ["引导页插图", "750x1200", 3, "2026-06-10", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}, {"values": ["引导页插图", "750x1200", 3, "2026-06-10", "App"], "status": "可排期", "ask": "", "errors": [], "attempts": 1}], "hints": {"1": "750x1200", "2": "3", "3": "2026-06-10"}}], "models": ["deepseek-flash", "deepseek-flash"], "digest": "4440e63e7faff77566fc89fedc801883321dac2c5463ebec1aba6a01beb5e91d", "demo": true, "browser": true}</script>
 <script>"use strict";
 const $ = id=>document.getElementById(id);
 const batch=JSON.parse($("batch").textContent);
 const {rows,models,labels}=batch, dual=models.length>1;
+const interactive=batch.browser||batch.session;
 const statuses=["可排期","需补充","需人工"];
 const clean=v=>String(v??"").trim();
 const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
@@ -159,6 +217,7 @@ function filtered(){
     .sort((a,b)=>Number(changed(b))-Number(changed(a)));
 }
 function queue(){
+  if(interactive)updateSubmit();
   const done=rows.filter(r=>r.reviewed).length;
   $("progress").innerHTML=`已复核 <b>${done} / ${rows.length}</b>`;
   document.querySelector(".track i").style.width=(100*done/rows.length)+"%";
@@ -166,7 +225,7 @@ function queue(){
   $("tabs").innerHTML=["全部",...(dual?["有差异"]:[]),...statuses].map(t=>
     `<button class="tab ${t===filter?"active":""}" data-tab="${t}">${t} ${rows.filter(r=>matches(r,t)&&(!pending||!r.reviewed)).length}</button>`).join("");
   $("queue").innerHTML=filtered().map(r=>`<button class="item ${current===r?"selected":""}" data-index="${rows.indexOf(r)}" aria-pressed="${r===current}">
-    <div class="rowtop"><span class="num">${esc(r.id)}${dirty(r)?" •":r.reviewed?" ✓":""}</span>${badge(r.status)}</div>
+    <div class="rowtop"><span class="num">${esc(r.id)}${r.locked?(r.outcome.state==="ok"?" ✓ 已核对":" · 已停止"):dirty(r)?" •":r.reviewed?" ✓":""}</span>${badge(r.status)}</div>
     <strong>${esc(title(r))}${diff(r)?`<span class="flag">${changed(r)?"状态变化":"字段差异"}</span>`:""}</strong>
     <span class="excerpt">${esc(r.text)}</span></button>`).join("")||'<div class="empty">没有匹配的需求</div>';
 }
@@ -191,18 +250,28 @@ function decision(r,values){
   if(error||(missing.length&&r.runs[0].status==="需人工"))
     return {status:"需人工",text:error||r.runs[0].ask||"请人工核实原始需求。",error};
   if(missing.length){
-    const text=original&&r.runs[0].ask||`请补充「${values[0]||r.id}」的${missing.join("、")}，以便安排设计。`;
+    const text=interactive?"请补充"+missing.join("、")+"。":original&&r.runs[0].ask||`请补充「${values[0]||r.id}」的${missing.join("、")}，以便安排设计。`;
     return {status:"需补充",text,error};
   }
   return {status:"可排期",text:"五个字段已齐全。请核对版位、规格与交付日期后再确认。",error};
 }
 function preview(){
   const d=decision(current,current.draft);
+  $("detail").querySelector(".title>.badge").outerHTML=badge(d.status);
   $("verdict").innerHTML=`<h3>${badge(d.status)}　${d.status==="需补充"?"追问建议":d.status==="需人工"?"人工跟进":"预审建议"}</h3><p>${esc(d.text)}</p>`;
   $("ask").hidden=d.status!=="需补充";
-  $("confirm").disabled=!!d.error;
-  $("confirm").textContent=d.status==="需人工"?"确认转人工":d.status==="需补充"?"确认待补充":"确认可排期";
-  $("saveState").textContent=dirty(current)?"未确认修改":current.reviewed?"已复核":"待复核";
+  if(interactive){
+    const notes=Object.entries(current.hints).filter(([i,value])=>current.draft[i]!==value);
+    $("clues").innerHTML=notes.map(([i,v])=>`<div class="hint warn">核对${labels[i]} · ${v?"原文线索 "+esc(v):"原文可能未定，勿任选一项"}，请按语境判断。</div>`).join("");
+    $("receipt").textContent=current.outcome?.detail||"";
+    if(current.locked){
+      document.querySelectorAll("#detail input,#detail .choice,#reset").forEach(el=>el.disabled=true);
+    }
+  }
+  if(batch.browser)guide(current);
+  $("confirm").disabled=!!d.error||!!current.locked||!!(interactive&&current.ticket);
+  $("confirm").textContent=current.locked?"已结束":current.ticket?"已确认":d.status==="需人工"?"确认转人工":d.status==="需补充"?"确认待补充":"确认可排期";
+  $("saveState").textContent=current.locked?current.outcome.state==="ok"?"回读一致":"已停止":dirty(current)?"未确认修改":current.reviewed?"已复核":"待复核";
 }
 function detail(){
   const r=current;
@@ -231,6 +300,7 @@ function detail(){
       return `<div><small>${n?"复跑":"首轮"}</small>${dual&&a.values[i]!==b.values[i]?`<button class="choice" data-field="${i}" data-run="${n}">${display}</button>`:display}</div>`;
     }).join("")}
     <input id="f${i}" data-edit="${i}" class="${r.draft[i]?"":"blank"}" value="${esc(r.draft[i])}" placeholder="${["补充物料","宽 x 高","正整数","YYYY-MM-DD","补充渠道"][i]}"></div>`).join("")}
+  <div id="clues"></div><div id="receipt" role="status"></div>
   <div class="review"><div id="verdict" aria-live="polite"></div><button id="ask" class="link">复制追问</button></div>
   <div class="tools"><button id="reset">还原本条</button><button id="next">下一条</button><button id="confirm" class="primary"></button></div>`;
   preview();
@@ -254,6 +324,11 @@ function refresh(){
 function edit(i,value){
   let v=clean(value);
   if(i===1)v=v.replace(/\s*[×Xx*]\s*/g,"x");
+  if(interactive&&v!==current.draft[i]&&current.ticket){
+    revoke(current);
+    current.ticket=null;current.reviewed=false;current.outcome=null;
+    current.status=current.runs[0].status;current.saved=[...current.original];queue();
+  }
   current.draft[i]=v;
   $("f"+i).classList.toggle("blank",!v);
   preview();
@@ -318,10 +393,11 @@ $("queue").onclick=e=>{
 $("detail").oninput=e=>{
   if(e.target.dataset.edit!==undefined)edit(+e.target.dataset.edit,e.target.value);
 };
-$("detail").onclick=e=>{
+$("detail").onclick=async e=>{
   const b=e.target.closest("button");
   if(!b)return;
   const r=current;
+  if(r?.locked&&(b.dataset.field!==undefined||["confirm","reset"].includes(b.id)))return;
   if(b.dataset.field!==undefined){
     const i=+b.dataset.field;
     const v=clean(r.runs[b.dataset.run].values[i]);
@@ -331,6 +407,8 @@ $("detail").onclick=e=>{
   switch(b.id){
     case "ask":copy(decision(r,r.draft).text);break;
     case "reset":
+      if(interactive&&r.ticket)revoke(r);
+      r.ticket=null;r.outcome=null;
       r.draft=[...r.original];r.saved=[...r.original];r.reviewed=false;r.status=r.runs[0].status;
       refresh();say("已恢复首轮结果");break;
     case "next":{
@@ -338,7 +416,13 @@ $("detail").onclick=e=>{
     }
     case "confirm":{
       const d=decision(r,r.draft);
-      if(d.error)return;
+      if(d.error||r.ticket)return;
+      if(interactive){
+        try{
+          const answer=await request("/confirm",{id:r.id,values:r.draft});
+          r.ticket=answer.ticket;r.outcome=null;
+        }catch{say("确认失败，请检查字段或本机服务");return;}
+      }
       r.saved=[...r.draft];r.reviewed=true;r.status=d.status;
       refresh();say(`${r.id} 已确认 · ${r.status}`);break;
     }
@@ -346,7 +430,170 @@ $("detail").onclick=e=>{
   }
 };
 $("source").textContent=`${rows.length} 条需求 · ${[...new Set(models)].join(" / ")} · ${dual?`两轮记录对照 · ${rows.filter(diff).length} 条字段差异`:"单轮记录复核"}`;
-draw(true);
-</script>
+
+// Browser-only simulator. No server, persistence, API credentials or network calls.
+const table=new Map(rows.map(r=>[r.id,{source:r.text,fields:null,writes:0}]));
+const approvals=new Map();
+let sequence=0;
+const columns=[...labels,"状态","缺失信息","追问话术"];
+function snapshot(r,values){
+  const d=decision(r,values);
+  if(d.error)throw Error();
+  const missing=labels.filter((_,i)=>!values[i]);
+  return [...values.map((v,i)=>!v?null:i===2?Number(v):v),d.status,
+    d.status==="需人工"&&missing.length===5?null:missing.join("、")||null,
+    d.status==="可排期"?null:d.text];
+}
+async function request(path,data){
+  if(path==="/confirm"){
+    const r=rows.find(row=>row.id===data.id);
+    if(!r||r.locked)throw Error();
+    const ticket=++sequence;
+    approvals.set(r.id,{ticket,source:r.text,expected:snapshot(r,data.values)});
+    return {ticket};
+  }
+  if(path==="/revoke"){
+    if(approvals.get(data.id)?.ticket===data.ticket)approvals.delete(data.id);
+    return {};
+  }
+  const entries=Object.entries(data.tickets);
+  if(path!=="/submit"||!entries.length||entries.some(([id,t])=>!approvals.has(id)||approvals.get(id).ticket!==t))throw Error();
+  const result={};
+  for(const [id] of entries){
+    const row=table.get(id),{source,expected}=approvals.get(id);
+    const fault=id===entries.at(-1)[0]?data.fault:"";
+    if(fault==="stale")row.source+=" 变更：交付日暂缓，等新通知。";
+    if(row.source!==source){
+      result[id]={state:"stop",detail:"原文已变，旧确认失效，未写入。请重新预审。",source:row.source};
+      approvals.delete(id);
+      continue;
+    }
+    const existing=row.fields!==null;
+    if(!existing&&fault!=="partial"){
+      row.fields=expected.slice();
+      row.writes++;
+      if(fault==="mismatch")row.fields[2]=(row.fields[2]||0)+1;
+    }
+    // Read the stored copy independently of the simulated acknowledgement.
+    const actual=table.get(id).fields;
+    const diffs=actual?columns.filter((_,i)=>actual[i]!==expected[i]):[];
+    const receipt={expected,actual,writes:row.writes};
+    if(!actual)result[id]={...receipt,state:"retry",detail:"写入失败，回读仍为空。可重查补写。"};
+    else if(diffs.length)result[id]={...receipt,state:"stop",detail:"接口报成功，但回读不一致 · "+diffs.join("、")+"。停止覆盖。"};
+    else result[id]={...receipt,state:"ok",detail:existing?"已一致，跳过写入":fault==="timeout"?"回执超时，回读一致，无需重发":"回读一致 · 8 项相符"};
+  }
+  return result;
+}
+function receiptHTML(out){
+  if(out.source)return `<p>模拟表新原文 · ${esc(out.source)}</p>`;
+  return `<details ${out.state==="stop"?"open":""}><summary>预期与实读 · 已写入 ${out.writes} 次</summary>
+    <table><thead><tr><th>字段</th><th>预期</th><th>实读</th></tr></thead><tbody>${
+      columns.map((col,i)=>`<tr class="${out.expected[i]!==out.actual?.[i]?"warn":""}"><th>${col}</th><td>${esc(out.expected[i]??"—")}</td><td>${esc(out.actual?.[i]??"—")}</td></tr>`).join("")
+    }</tbody></table></details>`;
+}
+function guide(r){
+  const next=rows.find(x=>x.id==="DEMO-04"&&!x.reviewed&&!x.locked);
+  let action=$("guide");
+  if(!action){
+    action=document.createElement("button");
+    action.id="guide";action.className="link";
+    $("confirm").before(action);
+  }
+  action.hidden=!r.ticket||!!r.locked;
+  const more=r.id==="DEMO-14"&&next&&selected().length===1;
+  action.textContent=more?"再核对 DEMO-04 →":"预览写回 →";
+  action.onclick=()=>{
+    if(!more)return $("submit").click();
+    current=next;filter="全部";pending=false;$("search").value="";
+    draw(true);$("detail").scrollIntoView({block:"start"});
+  };
+  if(r.outcome)$("receipt").insertAdjacentHTML("beforeend",receiptHTML(r.outcome));
+}
+function setupPublic(){
+  document.body.classList.add("public");
+  const toggle=document.createElement("button");
+  toggle.id="toggleQueue";toggle.setAttribute("aria-expanded","false");
+  toggle.textContent="展开队列 · 搜索 20 条需求";
+  const aside=document.querySelector("aside");
+  aside.before(toggle);
+  toggle.onclick=()=>{
+    const open=aside.classList.toggle("expanded");
+    toggle.textContent=open?"收起需求队列":"展开队列 · 搜索 20 条需求";
+    toggle.setAttribute("aria-expanded",String(open));
+    if(open)draw(true);
+  };
+  $("source").textContent="20 条虚构需求 · DeepSeek 两轮历史输出 · 8 条字段有差异";
+  document.querySelector("footer").innerHTML='仅本页模拟，刷新清空全部操作　<a href="https://github.com/jieshulei/feishu-design-brief-review" target="_blank" rel="noopener noreferrer">项目与测试证据 ↗</a>';
+  $("help").onclick=()=>panel(`<h2>用两条需求试一次</h2>
+    <p>① DEMO-14 原文有「电商详情页」。点复跑的「未提取」观察多余追问，再选首轮正确渠道并确认。</p>
+    <p>② 点「再核对 DEMO-04」，选择复跑的「App 消息中心」并确认。改动已确认值会撤销本条确认。</p>
+    <p>③ 预览写回，选择「最后一条写入失败」。提交后展开实读对照，只补写仍为空的那条。也可模拟原文更新、回执超时或回读不一致。</p>
+    <h3>演示边界</h3><p>输入是虚构需求，候选来自两轮已保存的 deepseek-flash 输出。状态与追问由当前复核值重新计算。所有读写都在本页模拟，不连接飞书或模型。历史测试企业验证属于旧流程。</p>
+    <p>CSV 包含全部行，仅供交接。刷新会清空模拟表。</p>`);
+  $("restart").onclick=()=>{
+    panel('<h2>重置整个演示？</h2><p>将清空本页所有修改、确认和模拟写入。</p><button id="restartYes" class="primary">清空并重来</button>');
+    $("restartYes").onclick=()=>{window.scrollTo(0,0);location.reload();};
+  };
+}
+
+const selected=()=>rows.filter(r=>r.reviewed&&r.ticket&&!dirty(r)&&!r.locked);
+const target=batch.demo?"模拟表":"飞书";
+const strip=document.createElement("div");
+strip.className="transfer";
+strip.innerHTML=`<div><strong>${batch.browser?"浏览器模拟 · 不连接飞书或模型":batch.demo?"本机模拟 · 不连接飞书":"联机模式 · 提交会更新飞书"}</strong>
+  <p id="tip"></p></div><div class="actions">${batch.browser?'<button id="restart">重置演示</button>':""}<button class="primary" id="submit"></button></div>`;
+document.querySelector(".layout").before(strip);
+document.querySelector("footer").textContent="本机单人复核 · 刷新清空页面选择 · 不发送群消息";
+$("help").onclick=()=>panel(`<h2>从原文到写回</h2>
+<p>逐条核对原文和五项提取结果，未给出的值留空。原文线索只做提醒。确认后如再修改，本条必须重新确认。</p>
+<p>点击“写入${target}”预览清单，提交后检查回读结果。已一致的跳过，原文或目标字段冲突则停止。回读失败时可重查。</p>
+<p>CSV 用于交接，包含未复核行，不能用于提交。刷新会丢失页面选择，关闭终端结束服务。${batch.demo?"模拟表在服务结束后清空。":"已经写入飞书的结果会保留。"}</p>`);
+function updateSubmit(){
+  const n=selected().length, done=rows.filter(r=>r.outcome?.state==="ok").length;
+  $("submit").disabled=!n;
+  $("submit").textContent=(selected().some(r=>r.outcome?.state==="retry")?"重查与补写":"写入"+target)+" · "+n;
+  $("tip").textContent=done||n?`已核对写入 ${done} 条，待提交 ${n} 条。仅提交已确认值。`:
+    batch.browser?"先确认 DEMO-14 的渠道，再核对 DEMO-04，试一次部分失败。":
+    batch.demo?"先核对数量，修正后确认，再试一次写回。":"请逐条确认，再预览本批写入内容。";
+}
+function revoke(r){
+  request("/revoke",{id:r.id,ticket:r.ticket}).catch(()=>say("撤销未送达，请关闭本机服务并重开"));
+}
+$("submit").onclick=()=>{
+  const list=selected();
+  if(batch.browser)list.sort((a,b)=>a.ticket-b.ticket);
+  if(!list.length)return;
+  panel(`<h2>核对将写入${target}的 ${list.length} 条</h2>
+    ${list.map(r=>`<p><strong>${esc(r.id)} · ${r.status}</strong><br>${r.saved.map((v,i)=>labels[i]+" "+esc(v||"—")).join(" · ")}
+    ${r.status==="可排期"?"":"<br>"+esc(decision(r,r.saved).text)}</p>`).join("")}
+    ${batch.browser?`<label for="fault">模拟情景 · 作用于最后一条 ${esc(list.at(-1).id)}</label>
+      <select id="fault"><option value="">正常写入</option><option value="partial">最后一条写入失败</option>
+      <option value="stale">提交前原文更新</option><option value="timeout">写入成功，回执超时</option>
+      <option value="mismatch">回执成功，实读数量不符</option></select>`:batch.demo?'<label><input id="partial" type="checkbox"> 模拟最后一条写入失败</label>':""}
+    <div class="tools"><button id="send" class="primary">提交到${target}并回读</button></div>`);
+  $("send").onclick=async()=>{
+    $("send").disabled=true;
+    const tickets=Object.fromEntries(list.map(r=>[r.id,r.ticket]));
+    const partial=!!$("partial")?.checked;
+    const fault=$("fault")?.value;
+    document.querySelector("dialog").close();
+    try{
+      const result=await request("/submit",{tickets,partial,fault});
+      for(const r of list){
+        r.outcome=result[r.id];r.locked=r.outcome.state!=="retry";
+        if(r.outcome.state==="stop")r.reviewed=false;
+      }
+      draw();
+      const retry=batch.browser&&list.filter(r=>r.outcome.state==="retry").length;
+      panel(`<h2>写回核对 · ${target}</h2>`+list.map(r=>`<div class="result ${r.outcome.state}"><p><strong>${esc(r.id)}</strong>　${esc(r.outcome.detail)}</p>${batch.browser?receiptHTML(r.outcome):""}</div>`).join("")+
+        (retry?`<div class="tools"><button class="primary" id="retry">重查与补写 · ${retry}</button></div>`:""));
+      if(retry)$("retry").onclick=()=>{document.querySelector("dialog").close();$("submit").click();};
+    }catch{say("提交结果未知，请检查本机服务并重查");}
+  };
+};
+
+if(batch.browser)setupPublic();
+
+draw(true);</script>
 </body>
 </html>
