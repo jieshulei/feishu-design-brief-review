@@ -93,3 +93,60 @@ aside{padding:10px}.asidehead{margin-bottom:6px}#tabs{padding:6px 0}section{marg
 .grid,.grid.single{grid-template-columns:1fr 1fr;gap:6px 12px;padding:11px 0}.grid.head{display:none}.grid small{display:block}.grid label,.grid input{grid-column:1/-1}.grid input{font-size:16px}.choice{width:100%}
 .quote{margin:12px 0;padding:12px}.tools button{font-size:13px;padding:9px}.tools .primary{flex:1}.desc{max-width:52%}
 }
+
+.transfer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--tint);border-radius:12px;margin-bottom:14px}
+.transfer p{font-size:13px;color:var(--soft)}
+.transfer button{flex:none}
+#receipt:not(:empty){margin-top:10px;font-weight:600}
+#panel p{overflow-wrap:anywhere}
+#partial{width:auto}
+@media(max-width:540px){.transfer{align-items:stretch;flex-direction:column}}
+
+.actions{display:flex;align-items:center;gap:8px}
+.actions button{white-space:nowrap}
+.public .transfer{border-left:4px solid var(--blue);background:#e9edff}
+.public .transfer strong{color:#293891}
+.public #guide{padding:9px 13px}
+.public .heading{padding:15px 0}
+.public .grid{padding-block:5px}
+.public .quote{margin:12px 0;padding:12px 15px}
+.public section{padding-block:16px;scroll-margin:8px}
+.public .review{margin-top:12px}
+.public .tools{margin-top:12px;padding-top:12px}
+.public label[for=fault]{display:block;margin-top:18px;font-weight:600}
+#fault{color:var(--ink);font:inherit;width:100%;padding:10px;border:1px solid #acb7d8;border-radius:8px;background:white;margin-top:6px}
+.result{padding:12px;margin-top:14px;background:#f6f8fb;border-radius:8px}
+.result p{margin:0;color:#263859}
+.result.ok p{color:#116953}
+.result.retry p,.result.stop p{color:#a73c1d}
+details{font-size:13px;font-weight:400;margin-top:6px;overflow-wrap:anywhere}
+summary,footer a{cursor:pointer;color:var(--blue)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;padding:6px 3px;border-bottom:1px solid var(--line)}
+tr th:first-child{width:25%}
+@media(max-width:780px){
+  .public .transfer{flex-direction:column;align-items:stretch;padding:10px 12px;gap:6px}
+  .actions button{padding:7px 10px;font-size:13px}
+  .actions #submit{flex:1}
+  .public .bar{height:52px}
+  .public .heading{padding:10px 0}
+  .public .grid:not(.head)>div{display:flex;gap:5px;flex-direction:column}
+  .public .grid:not(.head){padding:9px 0}
+  .public .tools{gap:6px}
+  .public .tools button{white-space:nowrap}
+  .public #guide{order:5;width:100%}
+  .public section{padding:12px}
+  .public .title h2{font-size:17px}
+  dialog{padding:18px 15px}
+  dialog h2{padding-right:28px}
+  .bar b{font-size:15px}
+}
+@media(max-width:365px){.bar svg{display:none}.tools button{padding:8px 5px}}
+
+#toggleQueue{display:none}
+@media(max-width:780px){
+  #toggleQueue{display:block;width:100%;color:var(--blue)}
+  .public aside:not(.expanded){display:none}
+  .public .desc{font-size:11px}
+  .public .grid input{font-size:16px}
+}

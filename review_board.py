@@ -52,10 +52,40 @@ def build(samples, first, second=None):
         rows.append(dict(id=key, text=item["description"], day=item["submitted_on"], runs=results))
     payload = dict(labels=list(FIELD_LABELS.values()), models=[r["name"] for r in runs],
                    rows=rows, digest=digest)
+    return render(payload)
+
+
+def public_demo():
+    # Only the original public examples and display fields. Do not load .env or output/.
+    from approval import evidence
+    from schema import Brief
+    samples = (ROOT / "data/sample_briefs.json").read_text(encoding="utf8")
+    replay = json.loads((ROOT / "data/model_replay.json").read_bytes())
+    rows = []
+    for item in json.loads(samples):
+        key, day, text = item["brief_id"], item["submitted_on"], item["description"]
+        pair = replay.pop(key)
+        if len(pair) != 2 or any(set(run) != {"values","status","ask","errors","attempts"} for run in pair):
+            raise ValueError("意外的历史字段")
+        rows.append(dict(id=key, day=day, text=text, runs=pair, hints=evidence(Brief(key,key,text,day))))
+    if replay or len(rows) != 20:
+        raise ValueError("演示记录不匹配")
+    return render(dict(labels=list(FIELD_LABELS.values()), rows=rows, models=["deepseek-flash"]*2,
+                       digest=hashlib.sha256(samples.encode()).hexdigest(), demo=True, browser=True))
+
+
+def render(payload):
     source = ROOT / "board"
     template = (source / "index.html").read_text(encoding="utf-8")
+    script = (source / "review.js").read_text(encoding="utf-8")
+    if payload.get("browser") or payload.get("session"):
+        adapter = "simulation.js" if payload.get("browser") else "service.js"
+        script += "\n" + (source / adapter).read_text(encoding="utf-8")
+        script += "\n" + (source / "submit.js").read_text(encoding="utf-8")
+    if payload.get("session"):
+        template = template.replace("connect-src 'none'", "connect-src 'self'")
     return (template.replace("/*STYLE*/", (source / "style.css").read_text(encoding="utf-8"))
-            .replace("/*SCRIPT*/", (source / "review.js").read_text(encoding="utf-8"))
+            .replace("/*SCRIPT*/", script + "\ndraw(true);")
             .replace("/*DATA*/", json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")))
 
 

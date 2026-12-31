@@ -70,7 +70,7 @@ def test_mock_does_not_depend_on_gold(monkeypatch, local_paths):
 
 
 @pytest.mark.parametrize("fail_second_write", [False, True])
-def test_online_order_write_counts_and_summary(monkeypatch, local_paths, fail_second_write):
+def test_online_confirmation_order_and_readback(monkeypatch, local_paths, fail_second_write):
     config = {
         "FEISHU_BASE_URL": "https://feishu.invalid",
         "FEISHU_APP_ID": "demo", "FEISHU_APP_SECRET": "test-only",
@@ -84,6 +84,7 @@ def test_online_order_write_counts_and_summary(monkeypatch, local_paths, fail_se
     for name, value in config.items():
         monkeypatch.setenv(name, value)
     operations = []
+    table = {}
     label = json.loads((main.ROOT / "data/gold.json").read_text(encoding="utf-8"))["DEMO-01"]
     label.pop("status")
     records_root = "/open-apis/bitable/v1/apps/base/tables/tbl/records"
@@ -112,6 +113,11 @@ def test_online_order_write_counts_and_summary(monkeypatch, local_paths, fail_se
             return httpx.Response(200, json={
                 "choices": [{"message": {"content": json.dumps(label, ensure_ascii=False)}}],
             })
+        if path == f"{records_root}/batch_get":
+            records = [{"record_id": k, "fields": {
+                "需求编号": "LIVE-"+k[1:], "需求描述": "测试需求 "+k[1:], "提交日": "2026-06-08",
+                **table.get(k, {})}} for k in body["record_ids"]]
+            return httpx.Response(200, json={"code": 0, "data": {"records": records}})
         if path == f"{records_root}/batch_update":
             assert len(body["records"]) == 1
             row = body["records"][0]
@@ -119,22 +125,25 @@ def test_online_order_write_counts_and_summary(monkeypatch, local_paths, fail_se
             assert row["fields"]["截止日期"] == "2026-06-15"
             if row["record_id"] == "r2" and fail_second_write:
                 return httpx.Response(403, json={"code": 1254302})
+            table[row["record_id"]] = row["fields"]
             return httpx.Response(200, json={"code": 0, "data": {"records": body["records"]}})
-        assert request.url.host == "webhook.invalid"
-        assert body["msg_type"] == "text"
-        assert "2 条可排期" in body["content"]["text"]
-        return httpx.Response(200, json={"code": 0})
+        pytest.fail("不应调用群通知")
+
+    def review(results, feishu, size, model):
+        from approval import Session
+        assert operations == ["internal", "search", "search", "completions", "completions"]
+        session = Session(results, feishu, size)
+        tickets = {r.brief.brief_id: session.confirm(r.brief.brief_id, [
+            "新品 Banner", "1440x560", "2", "2026-06-15", "官网首屏"]) for r in results}
+        outcome = session.submit(tickets)
+        assert outcome["LIVE-1"]["state"] == "ok"
+        assert outcome["LIVE-2"]["state"] == ("retry" if fail_second_write else "ok")
+        assert len(table) == (1 if fail_second_write else 2)
 
     real_client = httpx.Client
     monkeypatch.setattr(httpx, "Client", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
-    assert main.main([]) == int(fail_second_write)
-    assert operations[:7] == ["internal", "search", "search", "completions", "completions", "batch_update", "batch_update"]
-    report, = (local_paths / "reports").glob("run_*.md")
-    markdown = report.read_text(encoding="utf-8")
-    if fail_second_write:
-        assert len(operations) == 7
-        assert "已确认写回 1/2 条，未发送群通知" in markdown
-        assert "**运行中止**" in markdown
-    else:
-        assert operations[7:] == ["test"]
-        assert "已确认写回 2/2 条，已推送群通知" in markdown
+    monkeypatch.setattr(main, "serve", review)
+    assert main.main([]) == 0
+    assert not operations
+    assert main.main(["--review-online"]) == 0
+    assert operations[5:] == ["batch_get", "batch_update", "batch_get"] * 2

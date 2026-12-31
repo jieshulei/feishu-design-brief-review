@@ -16,7 +16,8 @@ from pydantic import ValidationError
 from feishu_client import FeishuClient, FeishuError
 from llm_extract import DeepSeek, MockDeepSeek, ModelAPIError
 from metrics import load_gold, report_text
-from notify import NotifyError, send_summary, summary_text, webhook_payload
+from notify import summary_text, webhook_payload
+from desk import demo, serve
 from schema import Brief, Review
 from validate import review_brief
 
@@ -72,11 +73,22 @@ def output_record(result: Review) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="设计需求单 AI 预审")
-    parser.add_argument("--offline", "--dry-run", action="store_true", help="读本地样例，写 JSON，不连接飞书")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--demo", action="store_true", help="打开本机复核台，模拟写回与回读")
+    mode.add_argument("--review-online", action="store_true", help="联机抽取，人工确认并提交后才写飞书")
+    mode.add_argument("--offline", "--dry-run", action="store_true", help="读本地样例，写 JSON，不连接飞书")
     parser.add_argument("--mock-llm", action="store_true", help="离线回放预录模型响应，无需 API key")
     args = parser.parse_args(argv)
     if args.mock_llm and not args.offline:
         parser.error("--mock-llm 只能与 --offline 或 --dry-run 一起使用")
+    if args.demo:
+        _, samples = load_samples(ROOT / "data/sample_briefs.json")
+        extract = MockDeepSeek(ROOT / "data/mock_responses.json")
+        demo([review_brief(b, extract) for b in samples])
+        return 0
+    if not (args.offline or args.review_online):
+        parser.print_help()
+        return 0
     load_dotenv(ROOT / ".env")
 
     model = os.getenv("DEEPSEEK_MODEL", "").strip() or "deepseek-flash"
@@ -94,9 +106,6 @@ def main(argv: list[str] | None = None) -> int:
     results: list[Review] = []
     gold = None
     failure = None
-    confirmed = 0
-    delivered = False
-    notification_attempted = False
     offline_path = None
     try:
         gold = load_gold(gold_path) if gold_path.is_file() else None
@@ -115,7 +124,6 @@ def main(argv: list[str] | None = None) -> int:
             if args.offline:
                 sample_sha, briefs = load_samples(configured_path("SAMPLE_PATH", "data/sample_briefs.json"))
             else:
-                webhook_url = required("FEISHU_WEBHOOK_URL")
                 page_size = integer_setting("FEISHU_PAGE_SIZE", 100, 1, 500)
                 batch_size = integer_setting("FEISHU_BATCH_SIZE", 100, 1, 500)
                 feishu = FeishuClient(
@@ -149,12 +157,9 @@ def main(argv: list[str] | None = None) -> int:
                     file.write("\n")
                 offline_path = path
             elif results:
-                for size in feishu.batch_update([row.update_record() for row in results], batch_size):
-                    confirmed += size
-                notification_attempted = True
-                send_summary(http, webhook_url, webhook_payload(counts, os.getenv("FEISHU_WEBHOOK_SECRET", "").strip()))
-                delivered = True
-    except (FeishuError, ModelAPIError, NotifyError, ValueError, OSError, httpx.InvalidURL) as error:
+                serve(results, feishu, batch_size, model)
+                return 0
+    except (FeishuError, ModelAPIError, ValueError, OSError, httpx.InvalidURL) as error:
         # Do not print exception bodies that can include raw input, URLs or secrets.
         if isinstance(error, (OSError, httpx.InvalidURL)):
             failure = f"读取或写入失败（{type(error).__name__}）"
@@ -168,8 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.offline:
         delivery = "已生成本地 JSON 与通知预览" if offline_path else "未完成本地写入"
     else:
-        notice = "已推送群通知" if delivered else ("群通知未确认送达" if notification_attempted else "未发送群通知")
-        delivery = f"已确认写回 {confirmed}/{len(results)} 条，{notice}"
+        delivery = "未写回，未发送群通知"
     try:
         report_dir.mkdir(parents=True, exist_ok=True)
         report = report_dir / f"{stem}.md"

@@ -84,11 +84,11 @@ class FeishuClient:
                 payload = None
             raw_code = payload.get("code") if isinstance(payload, dict) else None
             code = raw_code if type(raw_code) is int else None
-            if auth and not refreshed and (response.status_code == 401 or code in REJECTED_TOKEN):
+            if operation != "batch_update" and auth and not refreshed and (response.status_code == 401 or code in REJECTED_TOKEN):
                 self.token = ""
                 refreshed = True
                 continue
-            if (response.status_code == 429 or code in RATE_LIMITED) and retries < self.rate_retries:
+            if operation != "batch_update" and (response.status_code == 429 or code in RATE_LIMITED) and retries < self.rate_retries:
                 after = response.headers.get("Retry-After", "")
                 retry_delay = int(after) if after.isascii() and after.isdecimal() and len(after) <= 6 else 0
                 if retry_delay > 60:
@@ -144,13 +144,26 @@ class FeishuClient:
             seen_tokens.add(token)
             params = {"page_size": page_size, "page_token": token}
 
+    def batch_get(self, ids: list[str]) -> dict[str, dict]:
+        data = self._post(f"{self.records_path}/batch_get", {"record_ids": ids}).get("data")
+        records = data.get("records") if isinstance(data, dict) else None
+        if not isinstance(records, list):
+            raise FeishuError("飞书回读缺少记录列表")
+        result = {}
+        for record in records:
+            key = record.get("record_id") if isinstance(record, dict) else None
+            if key not in ids or key in result or not isinstance(record.get("fields"), dict):
+                raise FeishuError("回读记录重复、未知或字段无效")
+            result[key] = record["fields"]
+        return result
+
     def batch_update(self, records: list[dict], batch_size: int) -> Iterator[int]:
         for start in range(0, len(records), batch_size):
             batch = records[start:start + batch_size]
             payload = self._post(f"{self.records_path}/batch_update", {"records": batch})
             data = payload.get("data")
             acknowledged = data.get("records") if isinstance(data, dict) else None
-            if not isinstance(acknowledged, list) or {row.get("record_id") for row in acknowledged if isinstance(row, dict)} != {
+            if not isinstance(acknowledged, list) or len(acknowledged) != len(batch) or {row.get("record_id") for row in acknowledged if isinstance(row, dict)} != {
                 row["record_id"] for row in batch
             }:
                 raise FeishuError("飞书未确认整批记录已更新，请核对表格后再运行")

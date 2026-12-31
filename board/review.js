@@ -2,6 +2,7 @@
 const $ = id=>document.getElementById(id);
 const batch=JSON.parse($("batch").textContent);
 const {rows,models,labels}=batch, dual=models.length>1;
+const interactive=batch.browser||batch.session;
 const statuses=["可排期","需补充","需人工"];
 const clean=v=>String(v??"").trim();
 const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
@@ -31,6 +32,7 @@ function filtered(){
     .sort((a,b)=>Number(changed(b))-Number(changed(a)));
 }
 function queue(){
+  if(interactive)updateSubmit();
   const done=rows.filter(r=>r.reviewed).length;
   $("progress").innerHTML=`已复核 <b>${done} / ${rows.length}</b>`;
   document.querySelector(".track i").style.width=(100*done/rows.length)+"%";
@@ -38,7 +40,7 @@ function queue(){
   $("tabs").innerHTML=["全部",...(dual?["有差异"]:[]),...statuses].map(t=>
     `<button class="tab ${t===filter?"active":""}" data-tab="${t}">${t} ${rows.filter(r=>matches(r,t)&&(!pending||!r.reviewed)).length}</button>`).join("");
   $("queue").innerHTML=filtered().map(r=>`<button class="item ${current===r?"selected":""}" data-index="${rows.indexOf(r)}" aria-pressed="${r===current}">
-    <div class="rowtop"><span class="num">${esc(r.id)}${dirty(r)?" •":r.reviewed?" ✓":""}</span>${badge(r.status)}</div>
+    <div class="rowtop"><span class="num">${esc(r.id)}${r.locked?(r.outcome.state==="ok"?" ✓ 已核对":" · 已停止"):dirty(r)?" •":r.reviewed?" ✓":""}</span>${badge(r.status)}</div>
     <strong>${esc(title(r))}${diff(r)?`<span class="flag">${changed(r)?"状态变化":"字段差异"}</span>`:""}</strong>
     <span class="excerpt">${esc(r.text)}</span></button>`).join("")||'<div class="empty">没有匹配的需求</div>';
 }
@@ -63,18 +65,28 @@ function decision(r,values){
   if(error||(missing.length&&r.runs[0].status==="需人工"))
     return {status:"需人工",text:error||r.runs[0].ask||"请人工核实原始需求。",error};
   if(missing.length){
-    const text=original&&r.runs[0].ask||`请补充「${values[0]||r.id}」的${missing.join("、")}，以便安排设计。`;
+    const text=interactive?"请补充"+missing.join("、")+"。":original&&r.runs[0].ask||`请补充「${values[0]||r.id}」的${missing.join("、")}，以便安排设计。`;
     return {status:"需补充",text,error};
   }
   return {status:"可排期",text:"五个字段已齐全。请核对版位、规格与交付日期后再确认。",error};
 }
 function preview(){
   const d=decision(current,current.draft);
+  $("detail").querySelector(".title>.badge").outerHTML=badge(d.status);
   $("verdict").innerHTML=`<h3>${badge(d.status)}　${d.status==="需补充"?"追问建议":d.status==="需人工"?"人工跟进":"预审建议"}</h3><p>${esc(d.text)}</p>`;
   $("ask").hidden=d.status!=="需补充";
-  $("confirm").disabled=!!d.error;
-  $("confirm").textContent=d.status==="需人工"?"确认转人工":d.status==="需补充"?"确认待补充":"确认可排期";
-  $("saveState").textContent=dirty(current)?"未确认修改":current.reviewed?"已复核":"待复核";
+  if(interactive){
+    const notes=Object.entries(current.hints).filter(([i,value])=>current.draft[i]!==value);
+    $("clues").innerHTML=notes.map(([i,v])=>`<div class="hint warn">核对${labels[i]} · ${v?"原文线索 "+esc(v):"原文可能未定，勿任选一项"}，请按语境判断。</div>`).join("");
+    $("receipt").textContent=current.outcome?.detail||"";
+    if(current.locked){
+      document.querySelectorAll("#detail input,#detail .choice,#reset").forEach(el=>el.disabled=true);
+    }
+  }
+  if(batch.browser)guide(current);
+  $("confirm").disabled=!!d.error||!!current.locked||!!(interactive&&current.ticket);
+  $("confirm").textContent=current.locked?"已结束":current.ticket?"已确认":d.status==="需人工"?"确认转人工":d.status==="需补充"?"确认待补充":"确认可排期";
+  $("saveState").textContent=current.locked?current.outcome.state==="ok"?"回读一致":"已停止":dirty(current)?"未确认修改":current.reviewed?"已复核":"待复核";
 }
 function detail(){
   const r=current;
@@ -103,6 +115,7 @@ function detail(){
       return `<div><small>${n?"复跑":"首轮"}</small>${dual&&a.values[i]!==b.values[i]?`<button class="choice" data-field="${i}" data-run="${n}">${display}</button>`:display}</div>`;
     }).join("")}
     <input id="f${i}" data-edit="${i}" class="${r.draft[i]?"":"blank"}" value="${esc(r.draft[i])}" placeholder="${["补充物料","宽 x 高","正整数","YYYY-MM-DD","补充渠道"][i]}"></div>`).join("")}
+  <div id="clues"></div><div id="receipt" role="status"></div>
   <div class="review"><div id="verdict" aria-live="polite"></div><button id="ask" class="link">复制追问</button></div>
   <div class="tools"><button id="reset">还原本条</button><button id="next">下一条</button><button id="confirm" class="primary"></button></div>`;
   preview();
@@ -126,6 +139,11 @@ function refresh(){
 function edit(i,value){
   let v=clean(value);
   if(i===1)v=v.replace(/\s*[×Xx*]\s*/g,"x");
+  if(interactive&&v!==current.draft[i]&&current.ticket){
+    revoke(current);
+    current.ticket=null;current.reviewed=false;current.outcome=null;
+    current.status=current.runs[0].status;current.saved=[...current.original];queue();
+  }
   current.draft[i]=v;
   $("f"+i).classList.toggle("blank",!v);
   preview();
@@ -190,10 +208,11 @@ $("queue").onclick=e=>{
 $("detail").oninput=e=>{
   if(e.target.dataset.edit!==undefined)edit(+e.target.dataset.edit,e.target.value);
 };
-$("detail").onclick=e=>{
+$("detail").onclick=async e=>{
   const b=e.target.closest("button");
   if(!b)return;
   const r=current;
+  if(r?.locked&&(b.dataset.field!==undefined||["confirm","reset"].includes(b.id)))return;
   if(b.dataset.field!==undefined){
     const i=+b.dataset.field;
     const v=clean(r.runs[b.dataset.run].values[i]);
@@ -203,6 +222,8 @@ $("detail").onclick=e=>{
   switch(b.id){
     case "ask":copy(decision(r,r.draft).text);break;
     case "reset":
+      if(interactive&&r.ticket)revoke(r);
+      r.ticket=null;r.outcome=null;
       r.draft=[...r.original];r.saved=[...r.original];r.reviewed=false;r.status=r.runs[0].status;
       refresh();say("已恢复首轮结果");break;
     case "next":{
@@ -210,7 +231,13 @@ $("detail").onclick=e=>{
     }
     case "confirm":{
       const d=decision(r,r.draft);
-      if(d.error)return;
+      if(d.error||r.ticket)return;
+      if(interactive){
+        try{
+          const answer=await request("/confirm",{id:r.id,values:r.draft});
+          r.ticket=answer.ticket;r.outcome=null;
+        }catch{say("确认失败，请检查字段或本机服务");return;}
+      }
       r.saved=[...r.draft];r.reviewed=true;r.status=d.status;
       refresh();say(`${r.id} 已确认 · ${r.status}`);break;
     }
@@ -218,4 +245,3 @@ $("detail").onclick=e=>{
   }
 };
 $("source").textContent=`${rows.length} 条需求 · ${[...new Set(models)].join(" / ")} · ${dual?`两轮记录对照 · ${rows.filter(diff).length} 条字段差异`:"单轮记录复核"}`;
-draw(true);
